@@ -57,21 +57,39 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 }
 .bg__caustics{
   position:absolute;inset:-20%;
-  background:
-    radial-gradient(closest-side at 20% 30%, rgba(34,230,255,.55), transparent 70%),
-    radial-gradient(closest-side at 62% 12%, rgba(120,255,255,.42), transparent 72%),
-    radial-gradient(closest-side at 85% 55%, rgba(0,140,255,.45), transparent 70%),
-    radial-gradient(closest-side at 40% 78%, rgba(34,230,255,.28), transparent 75%);
-  filter:blur(46px);
-  opacity:.65;
+  background-repeat:repeat;
+  background-size:720px 720px;
   mix-blend-mode:screen;
+  opacity:.28;
+  mask-image:radial-gradient(80% 78% at 62% 56%, #000 0%, rgba(0,0,0,.5) 58%, transparent 90%);
+  -webkit-mask-image:radial-gradient(80% 78% at 62% 56%, #000 0%, rgba(0,0,0,.5) 58%, transparent 90%);
   animation:drift 26s ease-in-out infinite alternate;
-  transform:translate3d(calc(var(--mx) * -34px), calc(var(--my) * -26px),0);
+}
+.bg__caustics--b{
+  background-size:1080px 1080px;
+  opacity:.3;
+  mask-image:radial-gradient(80% 85% at 30% 60%, #000 0%, rgba(0,0,0,.5) 58%, transparent 90%);
+  -webkit-mask-image:radial-gradient(80% 85% at 30% 60%, #000 0%, rgba(0,0,0,.5) 58%, transparent 90%);
+  animation:driftB 34s ease-in-out infinite alternate;
 }
 @keyframes drift{
   0%{transform:translate3d(-2%,-1%,0) scale(1.02)}
   50%{transform:translate3d(2%,2%,0) scale(1.1)}
   100%{transform:translate3d(-1%,3%,0) scale(1.04)}
+}
+.bg__caustics--b{
+  background:
+    radial-gradient(closest-side at 68% 68%, rgba(120,255,255,.30), transparent 72%),
+    radial-gradient(closest-side at 28% 58%, rgba(30,120,255,.38), transparent 70%),
+    radial-gradient(closest-side at 52% 26%, rgba(200,255,255,.20), transparent 74%);
+  opacity:.55;
+  animation:driftB 34s ease-in-out infinite alternate;
+}
+@keyframes driftB{
+  0%{transform:translate3d(4%,3%,0) scale(1.14) rotate(-2deg)}
+  50%{transform:translate3d(-5%,-3%,0) scale(1.02) rotate(1.5deg)}
+  100%{transform:translate3d(2%,-6%,0) scale(1.18) rotate(-1deg)}
+}
 }
 .bg__lines{
   position:absolute;inset:0;opacity:.16;
@@ -93,6 +111,46 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 }
 @keyframes grain{
   0%{transform:translate(0,0)}33%{transform:translate(-2%,1%)}66%{transform:translate(1%,-2%)}100%{transform:translate(0,0)}
+}
+/* ---------- living background: light flow, rays, bubbles ---------- */
+.bg__flow{
+  position:absolute;inset:-25%;
+  background:
+    radial-gradient(40% 48% at 30% 52%, rgba(70,255,255,.22), transparent 70%),
+    radial-gradient(32% 42% at 70% 42%, rgba(90,150,255,.26), transparent 72%);
+  opacity:.85;
+  animation:flowSweep 24s ease-in-out infinite alternate;
+}
+@keyframes flowSweep{
+  0%{transform:translate3d(-9%,-4%,0) scale(1.04)}
+  50%{transform:translate3d(7%,3%,0) scale(1.16)}
+  100%{transform:translate3d(-3%,8%,0) scale(1.08)}
+}
+.bg__rays{position:absolute;inset:0;overflow:hidden;opacity:.6}
+.bg__rays .ray{
+  position:absolute;top:-35%;height:180%;width:var(--w,170px);left:var(--x,18%);
+  background:linear-gradient(90deg,transparent,rgba(190,250,255,.14) 44%,rgba(225,255,255,.22) 50%,rgba(190,250,255,.14) 56%,transparent);
+  transform:rotate(var(--r,11deg));
+  animation:raySway var(--t,19s) ease-in-out var(--dl,0s) infinite alternate;
+}
+@keyframes raySway{
+  0%{transform:rotate(var(--r,11deg)) translate3d(-26px,0,0)}
+  100%{transform:rotate(var(--r,11deg)) translate3d(26px,0,0)}
+}
+.bg__particles{position:absolute;inset:0;overflow:hidden}
+.bg__particles .p{
+  position:absolute;bottom:-12vh;border-radius:50%;
+  width:var(--s,2px);height:var(--s,2px);
+  background:radial-gradient(closest-side,rgba(255,255,255,0) 48%,rgba(220,255,255,.6) 70%,rgba(255,255,255,.1) 100%);
+  box-shadow:0 0 6px rgba(180,250,255,.3);
+  opacity:0;
+  animation:rise var(--d,22s) linear var(--dl,0s) infinite;
+}
+@keyframes rise{
+  0%{transform:translate3d(0,0,0) scale(.5);opacity:0}
+  12%{opacity:var(--o,.5)}
+  82%{opacity:var(--o,.5)}
+  100%{transform:translate3d(var(--dx,0px),-118vh,0) scale(1.1);opacity:0}
 }
 .bg__vignette{
   position:absolute;inset:0;
@@ -283,19 +341,33 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   background:radial-gradient(closest-side,rgba(34,230,255,.34),rgba(34,230,255,.1) 58%,transparent 80%);
   filter:blur(42px);z-index:-1;
 }
+.portrait__aura{
+  position:absolute;left:50%;bottom:2%;width:118%;height:110%;
+  background:
+    radial-gradient(closest-side at 50% 60%, rgba(34,230,255,.26), transparent 72%),
+    radial-gradient(closest-side at 50% 80%, rgba(90,170,255,.20), transparent 70%);
+  z-index:-1;
+  transform:translateX(-50%);
+  animation:aura 16s ease-in-out infinite alternate;
+}
+@keyframes aura{
+  0%{transform:translateX(-50%) scale(1) translateY(0)}
+  100%{transform:translateX(-50%) scale(1.08) translateY(-7px)}
+}
 .portrait__glow{
   position:absolute;left:50%;bottom:6%;transform:translateX(-50%);
   width:74%;height:16px;border-radius:50%;
   background:radial-gradient(closest-side,rgba(34,230,255,.75),transparent);
-  filter:blur(10px);animation:pulse 4s ease-in-out infinite;
+  filter:blur(10px);animation:pulse 7.6s ease-in-out infinite;
 }
 @keyframes pulse{0%,100%{opacity:.55;transform:translateX(-50%) scaleX(1)}50%{opacity:.95;transform:translateX(-50%) scaleX(1.08)}}
 .portrait__media{
   position:relative;height:100%;width:auto;display:flex;align-items:flex-end;justify-content:flex-end;
-  animation:float 9s ease-in-out infinite;
+  animation:bob 7.6s ease-in-out infinite;
 }
-@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
-.portrait__frame{position:relative;display:block;height:100%;line-height:0}
+@keyframes bob{0%,100%{transform:translate3d(0,5px,0)}50%{transform:translate3d(0,-13px,0)}}
+.portrait__frame{position:relative;display:block;height:100%;line-height:0;transform-origin:50% 100%;animation:breathe 11.4s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.026)}}
 .portrait__photo{
   position:relative;z-index:2;
   height:100%;width:auto;max-height:100%;max-width:100%;object-fit:contain;object-position:bottom right;
@@ -475,7 +547,11 @@ body.panel-open .hero-copy,body.panel-open .menu{display:none}
 @media (max-width:860px){
   .hero{display:block;padding:86px 18px 110px}
   .hero__inner{max-width:none}
-  .portrait-layer{position:relative;inset:auto;height:clamp(300px,44vh,430px);overflow:hidden}
+  .portrait-layer{
+    position:relative;inset:auto;height:clamp(300px,44vh,430px);overflow:hidden;
+    mask-image:linear-gradient(180deg,transparent 0,#000 7%,#000 86%,transparent 100%);
+    -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 7%,#000 86%,transparent 100%);
+  }
   .portrait{position:absolute;right:-12%;top:6px;bottom:auto;height:clamp(340px,50vh,480px);width:auto;opacity:.9;transform:none}
   .hero-title{font-size:clamp(2.3rem,11vw,3.4rem)}
   .menu{margin-top:0;gap:2px;padding-left:24px}
@@ -488,11 +564,15 @@ body.panel-open .hero-copy,body.panel-open .menu{display:none}
   .widget{position:relative;left:auto;bottom:auto;margin-top:26px}
   .form__row{grid-template-columns:1fr}
   .topname small{display:none}
+  .bg__caustics{background-size:460px 460px;opacity:.24}
+  .bg__caustics--b{background-size:660px 660px;opacity:.24}
+  .bg__rays{opacity:.35}
+  .bg__particles .p:nth-child(n+13){display:none}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
   .loader{display:none}
-  .bg__grain,.bg__caustics{animation:none}
+  .bg__grain,.bg__caustics,.bg__caustics--b,.bg__flow,.bg__rays,.bg__rays .ray,.portrait__aura{animation:none}
 }
 </style>
 </head>
@@ -513,7 +593,16 @@ body.panel-open .hero-copy,body.panel-open .menu{display:none}
 
 <div class="bg" aria-hidden="true">
   <div class="bg__grad"></div>
-  <div class="bg__caustics"></div>
+  <div class="bg__caustics" id="causticsA"></div>
+  <div class="bg__caustics bg__caustics--b" id="causticsB"></div>
+  <div class="bg__rays" aria-hidden="true">
+    <span class="ray" style="--x:12%;--w:150px;--r:10deg;--t:21s;--dl:-3s"></span>
+    <span class="ray" style="--x:34%;--w:230px;--r:14deg;--t:27s;--dl:-9s"></span>
+    <span class="ray" style="--x:58%;--w:120px;--r:8deg;--t:17s;--dl:-14s"></span>
+    <span class="ray" style="--x:82%;--w:190px;--r:16deg;--t:24s;--dl:-6s"></span>
+  </div>
+  <div class="bg__flow"></div>
+  <div class="bg__particles" id="particles"></div>
   <div class="bg__lines"></div>
   <div class="bg__dots"></div>
   <div class="bg__grain"></div>
@@ -531,6 +620,7 @@ body.panel-open .hero-copy,body.panel-open .menu{display:none}
 <main class="stage" id="top">
   <div class="portrait-layer">
       <div class="portrait">
+        <div class="portrait__aura" aria-hidden="true"></div>
         <div class="portrait__glow"></div>
         <div class="portrait__media">
           <div class="portrait__frame">
@@ -870,6 +960,79 @@ body.panel-open .hero-copy,body.panel-open .menu{display:none}
   photo.addEventListener("load", function () { if (photo.naturalWidth > 4) { photoOk(); } });
   photo.addEventListener("error", function () { fallback.style.display = ""; tag.innerHTML = "Portrait slot &middot; img pending"; });
   if (photo.complete && photo.naturalWidth > 4) { photoOk(); }
+
+  /* ---------- procedural caustic texture (drawn once, then animated by CSS) ---------- */
+  function causticTexture(size) {
+    var cv = document.createElement("canvas");
+    cv.width = size; cv.height = size;
+    var ctx = cv.getContext("2d");
+    var img = ctx.createImageData(size, size);
+    var d = img.data;
+    var waves = [];
+    for (var i = 0; i < 8; i++) {
+      waves.push({
+        fx: (Math.floor(Math.random() * 4) + 2) * 2 * Math.PI / size,
+        fy: (Math.floor(Math.random() * 4) + 2) * 2 * Math.PI / size,
+        ph: Math.random() * 6.283,
+        a: Math.random() * 0.7 + 0.35
+      });
+    }
+    var x, y, w, v, b, i2, sum;
+    for (y = 0; y < size; y++) {
+      for (x = 0; x < size; x++) {
+        sum = 0;
+        for (w = 0; w < waves.length; w++) {
+          sum += waves[w].a * Math.sin(waves[w].fx * x + waves[w].fy * y + waves[w].ph);
+        }
+        v = sum / waves.length;
+        var web = Math.pow(1 - Math.min(1, Math.abs(v) * 2.6), 4.5);
+        var glow = v > 0 ? Math.pow(v, 2.6) : 0;
+        b = web * 0.95 + glow * 0.5;
+        i2 = (y * size + x) * 4;
+        d[i2] = Math.round(170 * b + 20 * glow);
+        d[i2 + 1] = Math.round(252 * b + 40 * glow);
+        d[i2 + 2] = 255;
+        d[i2 + 3] = Math.round(255 * Math.min(1, b * 1.7));
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+    return cv.toDataURL("image/png");
+  }
+  (function paintCaustics() {
+    if (reduced) { return; }
+    var a = document.getElementById("causticsA");
+    var b = document.getElementById("causticsB");
+    if (!a || !b) { return; }
+    var size = isMobile() ? 320 : 512;
+    var run = function () {
+      try {
+        a.style.backgroundImage = "url(" + causticTexture(size) + ")";
+        b.style.backgroundImage = "url(" + causticTexture(size) + ")";
+      } catch (e) {}
+    };
+    if (window.requestIdleCallback) { window.requestIdleCallback(run, { timeout: 1200 }); }
+    else { setTimeout(run, 400); }
+  })();
+
+  /* ---------- floating bubbles in the background ---------- */
+  (function () {
+    var host = document.getElementById("particles");
+    if (!host || reduced) { return; }
+    var n = isMobile() ? 12 : 26;
+    var frag = document.createDocumentFragment();
+    for (var i = 0; i < n; i++) {
+      var p = document.createElement("span");
+      p.className = "p";
+      p.style.setProperty("--s", (Math.random() * 2.8 + 1.1).toFixed(2) + "px");
+      p.style.setProperty("--d", (Math.random() * 15 + 17).toFixed(1) + "s");
+      p.style.setProperty("--dl", (-Math.random() * 32).toFixed(1) + "s");
+      p.style.setProperty("--dx", (Math.random() * 90 - 45).toFixed(0) + "px");
+      p.style.setProperty("--o", (Math.random() * 0.45 + 0.25).toFixed(2));
+      p.style.left = (Math.random() * 100).toFixed(2) + "%";
+      frag.appendChild(p);
+    }
+    host.appendChild(frag);
+  })();
 
   /* ---------- contact form -> formsubmit.co (falls back to mailto) ---------- */
   var form = document.getElementById("mailForm");
