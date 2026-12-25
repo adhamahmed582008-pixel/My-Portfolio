@@ -102,19 +102,43 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 /* ---------- loader ---------- */
 .loader{
   position:fixed;inset:0;z-index:90;
-  display:flex;flex-direction:column;align-items:flex-end;justify-content:flex-end;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
   padding:clamp(18px,4vw,56px);
-  background:linear-gradient(160deg,#1d5bff,#0b2fbe 40%,#061a6b 100%);
-  transition:transform .9s cubic-bezier(.76,0,.24,1), opacity .5s ease .55s;
+  background:radial-gradient(120% 90% at 68% 18%,#1d5bff,#0b2fbe 42%,#061a6b 100%);
+  transition:transform .8s cubic-bezier(.76,0,.24,1),opacity .45s ease .3s;
+  overflow:hidden;
+  animation:loaderAuto .6s cubic-bezier(.76,0,.24,1) 2.2s forwards;
 }
-.loader__label{
-  font-family:var(--display);font-style:italic;letter-spacing:.06em;
-  font-size:clamp(1.1rem,3.4vw,2rem);color:#fff;text-transform:uppercase;
+@keyframes loaderAuto{to{transform:translateY(-101%);opacity:0;visibility:hidden}}
+.loader::after{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.45;
+  background:repeating-linear-gradient(180deg,rgba(255,255,255,.07) 0 1px,transparent 1px 4px);
 }
-.loader__bar{width:min(420px,60vw);height:2px;background:rgba(255,255,255,.28);margin-top:14px;position:relative;overflow:hidden}
-.loader__fill{position:absolute;inset:0;width:0;background:#fff;transition:width .3s linear}
-.loader__pct{font-family:var(--mono);font-size:.72rem;letter-spacing:.24em;margin-top:10px;color:#dff4ff}
-.loader.is-done{transform:translateY(-101%);opacity:0}
+.loader__mark{
+  position:relative;font-family:var(--display);font-style:italic;text-transform:uppercase;
+  font-size:clamp(2.2rem,8.5vw,5.4rem);line-height:.92;letter-spacing:.02em;color:#fff;
+  text-shadow:0 0 34px rgba(34,230,255,.55);
+  animation:markIn .5s cubic-bezier(.2,.8,.2,1) both;
+}
+.loader__mark::before,.loader__mark::after{
+  content:attr(data-txt);position:absolute;inset:0;pointer-events:none;
+}
+.loader__mark::before{color:var(--cyan);transform:translate(-3px,-2px);animation:markGlitch .6s steps(2) infinite}
+.loader__mark::after{color:var(--red);transform:translate(3px,2px);animation:markGlitch .45s steps(2) infinite reverse}
+@keyframes markIn{from{opacity:0;transform:translateY(16px) skewX(-10deg)}to{opacity:1;transform:none}}
+@keyframes markGlitch{
+  0%,100%{clip-path:inset(0 0 62% 0)}
+  33%{clip-path:inset(26% 0 44% 0)}
+  66%{clip-path:inset(54% 0 16% 0)}
+}
+.loader__row{display:flex;align-items:center;justify-content:space-between;gap:18px;width:min(420px,74vw)}
+.loader__label{font-family:var(--mono);font-size:.6rem;letter-spacing:.32em;text-transform:uppercase;color:#cfe6ff}
+.loader__label span{color:var(--red)}
+.loader__pct{font-family:var(--mono);font-size:.66rem;letter-spacing:.2em;color:#fff}
+.loader__bar{width:min(420px,74vw);height:2px;background:rgba(255,255,255,.22);position:relative;overflow:hidden}
+.loader__fill{position:absolute;inset:0;width:0;background:linear-gradient(90deg,var(--cyan),#fff);box-shadow:0 0 14px rgba(34,230,255,.8);transition:width .1s linear}
+.loader__tag{font-family:var(--mono);font-size:.55rem;letter-spacing:.26em;text-transform:uppercase;color:rgba(233,251,255,.55);text-align:center}
+.loader.is-done{transform:translateY(-101%);opacity:0;pointer-events:none}
 .loader.is-gone{display:none}
 
 /* ---------- wipe transition ---------- */
@@ -223,10 +247,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   transform:translateY(-50%) skewX(0deg);
   background:linear-gradient(90deg,var(--red),var(--pink) 55%,#ff9bb6);
   clip-path:polygon(4% 0,100% 0,96% 100%,0 100%);
-  z-index:-1;transition:width .22s cubic-bezier(.6,0,.3,1);
+  z-index:-1;opacity:0;transition:width .22s cubic-bezier(.6,0,.3,1),opacity .18s ease;
   box-shadow:0 0 24px rgba(255,30,77,.5);
 }
-.nav:hover .nav__bar,.nav:focus-visible .nav__bar,.nav.is-active .nav__bar{width:104%}
+.nav:hover .nav__bar,.nav:focus-visible .nav__bar,.nav.is-active .nav__bar{width:104%;opacity:1}
 .nav:hover .nav__word,.nav:focus-visible .nav__word,.nav.is-active .nav__word{
   color:#fff;transform:translateX(6px);
   text-shadow:2px 0 var(--red), -2px 0 var(--cyan);
@@ -476,10 +500,15 @@ body.panel-open .hero-copy,body.panel-open .menu{display:none}
 <body>
 
 <div class="loader" id="loader" aria-hidden="true">
-  <div class="loader__label">Now Loading&hellip;</div>
+  <div class="loader__mark" data-txt="Adham">Adham</div>
+  <div class="loader__row">
+    <div class="loader__label">Portfolio <span>/</span> 2026</div>
+    <div class="loader__pct" id="loaderPct">0%</div>
+  </div>
   <div class="loader__bar"><div class="loader__fill" id="loaderFill"></div></div>
-  <div class="loader__pct" id="loaderPct">0%</div>
+  <div class="loader__tag">Computer &amp; Data Science &mdash; FCDS</div>
 </div>
+<noscript><style>.loader{display:none}</style></noscript>
 
 <div class="wipe" id="wipe" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
 
@@ -666,16 +695,18 @@ body.panel-open .hero-copy,body.panel-open .menu{display:none}
   var fill = document.getElementById("loaderFill");
   var pct = document.getElementById("loaderPct");
   function finishLoader() {
+    if (loader.classList.contains("is-done")) { return; }
     var go = function () {
+      if (loader.classList.contains("is-done")) { return; }
       loader.classList.add("is-done");
-      setTimeout(function () { loader.classList.add("is-gone"); }, 1200);
+      setTimeout(function () { loader.classList.add("is-gone"); }, 900);
     };
     var portrait = document.getElementById("portraitPhoto");
     if (portrait && portrait.decode) {
       var fired = false;
       var fire = function () { if (!fired) { fired = true; go(); } };
       portrait.decode().then(fire, fire);
-      setTimeout(fire, 1600);
+      setTimeout(fire, 300);
     } else { go(); }
   }
   if (reduced) {
@@ -683,11 +714,11 @@ body.panel-open .hero-copy,body.panel-open .menu{display:none}
   } else {
     var p = 0;
     var t = setInterval(function () {
-      p = Math.min(100, p + Math.random() * 17 + 6);
+      p = Math.min(100, p + 13 + Math.random() * 12);
       fill.style.width = p + "%";
       pct.textContent = Math.round(p) + "%";
-      if (p >= 100) { clearInterval(t); setTimeout(finishLoader, 180); }
-    }, 90);
+      if (p >= 100) { clearInterval(t); setTimeout(finishLoader, 90); }
+    }, 45);
   }
 
   /* ---------- clock (Alexandria) ---------- */
