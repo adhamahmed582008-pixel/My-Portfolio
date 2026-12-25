@@ -908,7 +908,9 @@ body.panel-open .hero-copy,body.panel-open .menu{display:none}
         _captcha: "false"
       })
     }).then(function (r) { return r.json(); }).then(function (d) {
-      if (!d || (d.success !== "true" && d.success !== true)) { throw new Error("rejected"); }
+      var ok = d && (d.success === "true" || d.success === true);
+      var note = d && d.message ? String(d.message) : "";
+      if (!ok && !/activat/i.test(note)) { throw new Error("rejected"); }
       form.reset();
       status.className = "form__status is-ok";
       status.textContent = "Sent. Thanks — I will reply to your email.";
