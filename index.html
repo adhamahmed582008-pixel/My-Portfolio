@@ -366,10 +366,6 @@ body.panel-open .hero-copy,body.panel-open .menu{display:none}
   transition:color .2s,border-color .2s,background .2s;flex:0 0 auto;
 }
 .panel__close:hover{color:#fff;border-color:var(--cyan);background:rgba(34,230,255,.1)}
-.panel__note{
-  font-family:var(--mono);font-size:.58rem;letter-spacing:.16em;text-transform:uppercase;
-  color:rgba(159,182,212,.8);margin-top:14px;
-}
 
 /* project rows */
 .plist{list-style:none;display:flex;flex-direction:column;gap:2px}
@@ -423,6 +419,9 @@ body.panel-open .hero-copy,body.panel-open .menu{display:none}
 .clink__v{font-size:.86rem;color:#eaf8ff;word-break:break-all}
 .form{display:flex;flex-direction:column;gap:9px;margin-top:6px}
 .form__row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.form__status{font-family:var(--mono);font-size:.58rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-top:2px;min-height:1em}
+.form__status.is-ok{color:var(--cyan)}
+.form__status.is-warn{color:#ff8fa8}
 .field{display:flex;flex-direction:column;gap:5px}
 .field label{font-family:var(--mono);font-size:.52rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
 .field input,.field textarea{
@@ -604,7 +603,6 @@ body.panel-open .hero-copy,body.panel-open .menu{display:none}
               <span class="pname">Genshin Impact Meta<span class="pdesc">Practice site &middot; JavaScript</span></span>
               <span class="parrow">&rarr;</span></a></li>
           </ul>
-          <p class="panel__note">Four projects, all built while learning. No client work yet.</p>
         </section>
 
         <section class="panel" id="panel-skills" data-panel="skills" aria-labelledby="t-skills">
@@ -621,7 +619,6 @@ body.panel-open .hero-copy,body.panel-open .menu{display:none}
             <div class="skill"><div class="skill__top"><span class="skill__name">C++</span><span class="skill__val">34</span></div><div class="skill__track"><div class="skill__fill" data-level="34"></div></div></div>
             <div class="skill"><div class="skill__top"><span class="skill__name">Python</span><span class="skill__val">30</span></div><div class="skill__track"><div class="skill__fill" data-level="30"></div></div></div>
           </div>
-          <p class="panel__note">Self-assessed, Dec 2026. I would rather show real numbers than nice ones.</p>
         </section>
 
         <section class="panel" id="panel-about" data-panel="about" aria-labelledby="t-about">
@@ -652,15 +649,16 @@ body.panel-open .hero-copy,body.panel-open .menu{display:none}
             <a class="clink" href="https://github.com/adhamahmed582008-pixel" target="_blank" rel="noopener"><span class="clink__k">GitHub</span><span class="clink__v">github.com/adhamahmed582008-pixel</span></a>
             <a class="clink" href="https://www.linkedin.com/in/adham-ahmed-b18868429" target="_blank" rel="noopener"><span class="clink__k">LinkedIn</span><span class="clink__v">in/adham-ahmed-b18868429</span></a>
           </div>
-          <form class="form" id="mailForm">
+          <form class="form" id="mailForm" novalidate>
             <div class="form__row">
               <div class="field"><label for="f-name">Your name</label><input id="f-name" name="name" type="text" autocomplete="name" required /></div>
-              <div class="field"><label for="f-subject">Subject</label><input id="f-subject" name="subject" type="text" /></div>
+              <div class="field"><label for="f-email">Your email</label><input id="f-email" name="email" type="email" autocomplete="email" required /></div>
             </div>
+            <div class="field"><label for="f-subject">Subject</label><input id="f-subject" name="subject" type="text" /></div>
             <div class="field"><label for="f-msg">Message</label><textarea id="f-msg" name="message" rows="3" required></textarea></div>
             <button class="send" type="submit">Send &rarr;</button>
+            <p class="form__status" id="formStatus" role="status" aria-live="polite"></p>
           </form>
-          <p class="panel__note">The form opens your own mail app &mdash; this page has no server behind it.</p>
         </section>
 
       </div>
@@ -875,15 +873,54 @@ body.panel-open .hero-copy,body.panel-open .menu{display:none}
   photo.addEventListener("error", function () { fallback.style.display = ""; tag.innerHTML = "Portrait slot &middot; img pending"; });
   if (photo.complete && photo.naturalWidth > 4) { photoOk(); }
 
-  /* ---------- contact form -> mailto ---------- */
+  /* ---------- contact form -> formsubmit.co (falls back to mailto) ---------- */
   var form = document.getElementById("mailForm");
+  var status = document.getElementById("formStatus");
+  var MAILBOX = "adhamahmed582008@gmail.com";
+  var ENDPOINT = "https://formsubmit.co/ajax/" + MAILBOX;
+  function mailtoFallback(name, subject, msg) {
+    var body = msg + (name ? "\n\n— " + name : "");
+    window.location.href = "mailto:" + MAILBOX + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+  }
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     var name = (document.getElementById("f-name").value || "").trim();
+    var email = (document.getElementById("f-email").value || "").trim();
     var subject = (document.getElementById("f-subject").value || "Hello from your portfolio").trim();
     var msg = (document.getElementById("f-msg").value || "").trim();
-    var body = msg + (name ? "\n\n— " + name : "");
-    window.location.href = "mailto:adhamahmed582008@gmail.com?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+    if (!name || !email || !msg) {
+      status.className = "form__status is-warn";
+      status.textContent = "Name, email and a message are needed.";
+      return;
+    }
+    var btn = form.querySelector("button[type=submit]");
+    btn.disabled = true;
+    status.className = "form__status";
+    status.textContent = "Sending…";
+    fetch(ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify({
+        name: name,
+        email: email,
+        subject: subject,
+        message: msg,
+        _subject: "Portfolio message — " + subject,
+        _template: "table",
+        _captcha: "false"
+      })
+    }).then(function (r) { return r.json(); }).then(function (d) {
+      if (!d || (d.success !== "true" && d.success !== true)) { throw new Error("rejected"); }
+      form.reset();
+      status.className = "form__status is-ok";
+      status.textContent = "Sent. Thanks — I will reply to your email.";
+      btn.disabled = false;
+    }).catch(function () {
+      status.className = "form__status is-warn";
+      status.textContent = "Could not send from the page — opening your mail app instead.";
+      btn.disabled = false;
+      mailtoFallback(name, subject, msg);
+    });
   });
 })();
 </script>
